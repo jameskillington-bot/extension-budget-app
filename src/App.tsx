@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { supabase } from './lib/supabase';
+import { isConfigured, supabase } from './lib/supabase';
 import { DataProvider, useData } from './hooks/useDataset';
 import { buildAlerts } from './lib/calculations';
 import { today } from './lib/format';
@@ -19,6 +19,10 @@ export default function App() {
   const [checking, setChecking] = useState(true);
 
   useEffect(() => {
+    if (!isConfigured) {
+      setChecking(false);
+      return;
+    }
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
       setChecking(false);
@@ -27,6 +31,8 @@ export default function App() {
     return () => sub.subscription.unsubscribe();
   }, []);
 
+  // Say so plainly rather than showing a sign-in form that cannot work.
+  if (!isConfigured) return <NotConfigured />;
   if (checking) return <div className="centered" />;
   if (!session) return <SignIn />;
 
@@ -34,6 +40,28 @@ export default function App() {
     <DataProvider>
       <Shell email={session.user.email ?? null} />
     </DataProvider>
+  );
+}
+
+function NotConfigured() {
+  return (
+    <div className="centered">
+      <h1>Not configured yet</h1>
+      <div className="card">
+        <p className="muted" style={{ marginTop: 0 }}>
+          This build went out without its Supabase keys, so there is nothing to sign in to.
+        </p>
+        <p className="muted">
+          Add <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code> as repository
+          secrets under <strong>Settings → Secrets and variables → Actions</strong>, then re-run the
+          deploy workflow.
+        </p>
+        <p className="tiny" style={{ marginBottom: 0 }}>
+          Locally, copy <code>.env.example</code> to <code>.env.local</code> and fill in the same two
+          values.
+        </p>
+      </div>
+    </div>
   );
 }
 
