@@ -1,0 +1,15 @@
+node_modules
+dist
+dist-ssr
+.env.local
+.env.*.local
+*.local
+.DS_Store
+*.log
+.vite
+tsconfig.tsbuildinfo
+
+# Real financial data — kept out of version control. See README.
+seed/
+src/lib/seed.fixture.ts
+src/lib/calculations.test.ts
